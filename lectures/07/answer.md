@@ -74,11 +74,36 @@
 
 <!-- 基礎・実装・発展1・発展2の順に進め、できたところまで書いて提出します。 -->
 
-- どこまで進んだか：基礎 / 実装 / 発展1 / 発展2
+- どこまで進んだか：基礎
 - やったこと：
 - 基礎の記録（動作・公開範囲・構成・月額試算。実装・発展1・発展2 は下の欄に書きます）：
-- AI ツールを使った箇所と、自分で確かめた範囲：
-- 気づき・疑問：
+     - 動作：
+          - 時刻：2026-12-01T06:30:52
+          - 使ったモデル：nova-lite-v1
+          - トークン数：inputTokens: 16, outputTokens: 512, totalTokens: 528, cacheReadInputTokenCount: 0, cacheWriteInputTokenCount: 0
+          - 実行時間：Duration: 5772.51 ms, Billed Duration: 6103 ms, Init Duration: 330.21 ms
+     - 公開範囲：指定のID、指定のメールアドレスのみログインを許可
+     - 構成：
+          - CloudFront：data.aws_cloudfront_cache_policy.caching_optimized、data.aws_cloudfront_response_headers_policy.security_headers、aws_cloudfront_distribution.website、aws_cloudfront_origin_access_control.website
+          - S3：aws_s3_bucket.website、aws_s3_bucket_cors_configuration.website、aws_s3_bucket_policy.website、aws_s3_bucket_public_access_block.website、aws_s3_object.config_js、aws_s3_object.frontend["assets/index-CcxwEGk7.css"]、aws_s3_object.frontend["assets/index-Y9S7VBKr.js"]、aws_s3_object.index_html
+          - Cognito：aws_cognito_user.allowed[0]、aws_cognito_user_pool.chatbot、aws_cognito_user_pool_client.chatbot
+          - API Gateway：aws_api_gateway_authorizer.cognito、aws_api_gateway_deployment.chatbot、aws_api_gateway_gateway_response.cors["DEFAULT_4XX"]、aws_api_gateway_gateway_response.cors["DEFAULT_5XX"]、aws_api_gateway_integration.chat_post、aws_api_gateway_integration.options["chat"]、aws_api_gateway_integration.options["root"]、aws_api_gateway_integration_response.options["chat"]、aws_api_gateway_integration_response.options["root"]、aws_api_gateway_method.chat_post、aws_api_gateway_method.options["chat"]、aws_api_gateway_method.options["root"]、aws_api_gateway_method_response.options["chat"]、aws_api_gateway_method_response.options["root"]、aws_api_gateway_resource.chat、aws_api_gateway_rest_api.chatbot、aws_api_gateway_stage.prod、
+          - Lambda：aws_lambda_function.chat、aws_lambda_permission.api_gateway
+          - Bedrock：なし
+     - 月額試算：＄2.655/月
+          - 1か月の質問数：利用者 100人 × 1日 10回 × 20日 = 20,000回
+          - 1回あたりの入力・出力のトークン数：入力：16、出力：512
+          - 使ったモデルと入力・出力の単価：
+               - モデル：nova-lite-v1
+               - 入力・出力の単価：入力：0.06、出力：0.24
+          - 推論の月額 = 質問数 ×（入力トークン数 × 入力単価 ＋ 出力トークン数 × 出力単価）= 20,000 ×（16 × 0.06 ＋ 512 × 0.24）/1,000,000 = $2.462
+          - Lambda：$0.037
+          - API Gateway：$0.020
+          - CloudFront：$0.024
+          - S3：$0.033
+          - CloudWatch Logs：$0.079
+- AI ツールを使った箇所と、自分で確かめた範囲：AIツールの使用なし
+- 気づき・疑問：試算したり実績値を算出するのに、色々な情報が必要になるため、実行時のデータやログの情報などをきちんと整備して取得収集できるようにする必要があると感じた。
 
 ### 実装 の記録
 
@@ -122,6 +147,6 @@
 <!-- 宿題まで書き終え、もう AWS を使わないと決めたときに片付けて、この欄を書いて push します。
      期限を過ぎても発展を続ける場合は「後で行う」を選んで予定の時期を書き、片付けたらこの欄を書き直して push します。 -->
 
-- 片付けの状況：済 / 後で行う（予定の時期：　　）
-- `terraform destroy` の最後の行：
-- state 用のバケットの削除（`delete-state-bucket.sh` の最後の行。バケット名に含まれるアカウント ID は伏せます）：
+- 片付けの状況：済
+- `terraform destroy` の最後の行：Destroy complete! Resources: 36 destroyed.
+- state 用のバケットの削除（`delete-state-bucket.sh` の最後の行。バケット名に含まれるアカウント ID は伏せます）：バケット simplechat-tfstate-XXXXXXXXXXXX-us-east-1 を削除しました。
