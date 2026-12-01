@@ -4,23 +4,71 @@
 
 <!-- アカウント ID・メールアドレス・トークン・パスワード・画面の URL は書かないでください。`aws sts get-caller-identity` の `Arn` にはメールアドレスが含まれるので貼りません。plan は、problem.md の STEP 3 の手順 5 のコマンド（`terraform show -no-color day7.tfplan | sed ...`）の結果から貼ります。終わらなかった STEP は、空欄のままでかまいません。 -->
 
-- STEP 3 の plan の最後の行：
+- STEP 3 の plan の最後の行：Plan: 36 to add, 0 to change, 0 to destroy.
 - STEP 3 の plan のうち、`aws_lambda_function.chat` のブロック（`# aws_lambda_function.chat will be created` の行から、対応する `}` まで）：
 
 ```text
+  # aws_lambda_function.chat will be created
+  + resource "aws_lambda_function" "chat" {
+      + architectures                  = (known after apply)
+      + arn                            = (known after apply)
+      + code_sha256                    = (known after apply)
+      + filename                       = "./.build/chat_lambda.zip"
+      + function_name                  = "simplechat-chat"
+      + handler                        = "index.lambda_handler"
+      + id                             = (known after apply)
+      + invoke_arn                     = (known after apply)
+      + last_modified                  = (known after apply)
+      + memory_size                    = 128
+      + package_type                   = "Zip"
+      + publish                        = false
+      + qualified_arn                  = (known after apply)
+      + qualified_invoke_arn           = (known after apply)
+      + region                         = "us-east-1"
+      + reserved_concurrent_executions = -1
+      + response_streaming_invoke_arn  = (known after apply)
+      + role                           = (known after apply)
+      + runtime                        = "python3.14"
+      + signing_job_arn                = (known after apply)
+      + signing_profile_version_arn    = (known after apply)
+      + skip_destroy                   = false
+      + source_code_hash               = "97za2F2JQ5p2DkQFhVZZKgsRebHPG5rElraaqnXIPoM="
+      + source_code_size               = (known after apply)
+      + tags_all                       = {
+          + "Environment" = "Dev"
+          + "ManagedBy"   = "Terraform"
+          + "Project"     = "simplechat"
+        }
+      + timeout                        = 30
+      + version                        = (known after apply)
 
+      + environment {
+          + variables = {
+              + "MODEL_ID"                = "us.amazon.nova-lite-v1:0"
+              + "SHARED_BEDROCK_ROLE_ARN" = "arn:aws:iam::<ACCOUNT_ID>:role/simplechat-shared-bedrock"
+            }
+        }
+
+      + ephemeral_storage (known after apply)
+
+      + logging_config (known after apply)
+
+      + tracing_config (known after apply)
+    }
 ```
 
-- STEP 4 の apply の最後の行：
-- STEP 4 の `cloudfront_distribution_id`：
-- STEP 5 のログイン前の API の結果（`curl` の 1 行目）：
+- STEP 4 の apply の最後の行：Apply complete! Resources: 36 added, 0 changed, 0 destroyed.
+- STEP 4 の `cloudfront_distribution_id`：E36W8UT713LZF6
+- STEP 5 のログイン前の API の結果（`curl` の 1 行目）：HTTP/2 401 
 - STEP 5 の Lambda のログ（STEP 5 の手順 7 のコマンドで表示された行）：
 
 ```text
-
+2026-12-01T06:30:48.848000+00:00 2026/12/01/[$LATEST]b19379f0ee644260b2e22bc25fe325ca Using model: us.amazon.nova-lite-v1:0
+2026-12-01T06:30:52.771000+00:00 2026/12/01/[$LATEST]b19379f0ee644260b2e22bc25fe325ca Bedrock response: {"output": {"message": {"content": [{"text": "美味しい味噌汁を作るには、以下のようなポイントがあります。\n\n### 材料\n\n1. **味噌**: 白味噌、赤味噌、合わせ味噌など、お好みの味噌を選びます。\n2. **だし**: かつお節や昆布で取っただしが基本ですが、市販のだしパックでも構いません。\n3. **具材**: 豆腐、海藻類（わかめ、昆布、ひじきなど）、野菜（ネギ、人参、ごぼうなど）、豆類（大豆、枝豆など）など、季節や好みに応じて選びます。\n\n### 作り方\n\n1. **だしを作る**:\n   - **昆布だし**: 昆布を水につけておき、水が温かくなったら火にかけ、昆布を取り出す。\n   - **かつおだし**: かつお節を熱湯にさらし、濁りが出てから火を止める。\n   - **市販のだしパック**: パッケージの指示に従って作る。\n\n2. **味噌を溶かす**:\n   - 鍋にだしを入れて火にかけ、軽く温まったところで味噌を溶かす。味噌は少しずつ加え、溶けたら火を止める。\n\n3. **具材を入れる**:\n   - 鍋に具材を入れ、軽く煮る。具材によって加熱時間は異なります。豆腐は火が通りやすいので最後に入れます。\n\n4. **仕上げ**:\n   - ネギなどの薬味を散らすと風味が増します。\n\n### ポイント\n\n- **味噌の量**: 好みの濃さに調整します。味噌の塩分も考慮してだしの塩加減を調整しましょう。\n- **だしの温度**: 熱すぎると味噌の風味が損なわれるので、温まった程度で味噌を入れるのが理想的。\n- **具材の調理**: 具材によっては下茹でなど、下処理が必要な場合もあります。\n\nこのように、基本的な材料と手順を踏"}], "role": "assistant"}}, "stopReason": "max_tokens", "usage": {"inputTokens": 16, "outputTokens": 512, "totalTokens": 528, "cacheReadInputTokenCount": 0, "cacheWriteInputTokenCount": 0}}
+2026-12-01T06:30:52.789000+00:00 2026/12/01/[$LATEST]b19379f0ee644260b2e22bc25fe325ca REPORT RequestId: bc0db678-d868-43ef-914d-3edef9e6bfe6    Duration: 5772.51 ms    Billed Duration: 6103 ms        Memory Size: 128 MB     Max Memory Used: 90 MB       Init Duration: 330.21 ms
 ```
 
-- 気づき・疑問：
+- 気づき・疑問：普段ChatGPTなどのチャットAIを使っているときは、どのようにデータがやり取りされているのかが全く分からないが、実際にはログとして様々な情報が残っているということが分かり興味深かった。
 
 ## 宿題
 
